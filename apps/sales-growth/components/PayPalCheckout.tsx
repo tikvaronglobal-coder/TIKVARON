@@ -18,14 +18,14 @@ type PayPalSession = {
 };
 
 type PayPalSdkInstance = {
-  findEligibleMethods: (options: { currencyCode: string; amount: string }) => Promise<{
+  findEligibleMethods: (options: { currencyCode: string }) => Promise<{
     isEligible: (method: string) => boolean;
   }>;
   createPayPalOneTimePaymentSession: (options: {
     onApprove: (data: { orderId: string }) => Promise<void>;
     onCancel: () => void;
     onError: (error: unknown) => void;
-  }) => Promise<PayPalSession>;
+  }) => PayPalSession;
 };
 
 declare global {
@@ -94,7 +94,7 @@ export default function PayPalCheckout() {
         components: ["paypal-payments"],
         pageType: "checkout",
       });
-      const methods = await sdk.findEligibleMethods({ currencyCode: config.currency, amount: config.amount });
+      const methods = await sdk.findEligibleMethods({ currencyCode: config.currency });
       if (!active) return;
       if (!methods.isEligible("paypal")) {
         setStatus("unavailable");
@@ -102,7 +102,7 @@ export default function PayPalCheckout() {
         return;
       }
 
-      const session = await sdk.createPayPalOneTimePaymentSession({
+      const session = sdk.createPayPalOneTimePaymentSession({
         onApprove: async ({ orderId }) => {
           inProgress = true;
           approvalReceived = true;

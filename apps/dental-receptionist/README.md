@@ -27,11 +27,15 @@ A Next.js prototype and isolated Supabase staging foundation for a multi-clinic 
 - Responsive reception and appointment request views.
 - API key is read only on the server from `OPENAI_API_KEY`; model selected through `OPENAI_MODEL`.
 - OpenAI request uses `store: false`.
+- With `OPENAI_API_KEY` or `OPENAI_MODEL` absent, the chat endpoint returns a deterministic English/Kiswahili simulation and makes no OpenAI API request.
+- When both AI environment values are configured, the UI labels the experience as AI Preview and warns that API usage may be billed.
+- English is the default; the AI Preview is instructed to respond in Kiswahili when the caller uses or requests it.
 - No real clinic facts are configured. The assistant must not invent hours, fees, availability or bookings.
 
 ## Critical limitations — not a live clinic system
 
 - The browser interface still uses local storage for its demo request queue. The new database schema is staged but **not yet connected to the Next.js application**.
+- The demo request form is for fictional test values only; it does not deliver data to a clinic.
 - No clinic account login, staff invitation, trusted server appointment API, live calendar, WhatsApp, phone line, voice, SMS, reminders, staff handover or complete audit-writing workflow is connected.
 - No clinic has been onboarded and no real patient data has been entered.
 - A request is not a confirmed booking. Only the clinic's authoritative booking system can confirm availability and reservation.

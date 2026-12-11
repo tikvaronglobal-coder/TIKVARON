@@ -164,20 +164,20 @@ export default function Home() {
               </div>
               {chatError && <p className="error" role="alert">{chatError}</p>}
               <form className="composer" onSubmit={send}><label className="srOnly" htmlFor="message">Your message</label><input id="message" value={draft} onChange={event => setDraft(event.target.value)} maxLength={2000} placeholder="Ask a general reception question…" disabled={busy}/><button type="submit" disabled={busy || !draft.trim()}>{busy ? "…" : "Send"}</button></form>
-              <p className="privacy">{chatMode === "simulation" ? "Scripted simulation only. No OpenAI API call or API charge is made." : chatMode === "ai" ? "AI preview mode. API usage may be billed; no clinic or staff workflow is connected." : "The operating mode could not be confirmed. Do not enter personal or patient information."} Do not enter real patient details, symptoms, medical records or payment information.</p>
+              <p className="privacy">{chatMode === "simulation" ? "Scripted simulation only. No OpenAI API call or API charge is made." : chatMode === "ai" ? "AI preview mode. API usage may be billed; no clinic or staff workflow is connected." : "The operating mode could not be confirmed. Do not enter personal or patient information."} Use fictional values only. Do not enter real patient details, symptoms, medical records or payment information.</p>
             </section>
 
             <section className="panel bookingPanel">
               <div className="sectionIntro"><span className="eyebrow">PATIENT INTAKE DEMO</span><h2>Prepare an appointment request</h2><p>Show how a preferred time is captured. The request stays in this browser; no clinic receives it and no booking is made.</p></div>
               <form className="bookingForm" onSubmit={submitRequest} noValidate>
-                <label>Patient name<input value={form.patientName} onChange={e => setForm({...form, patientName:e.target.value})} maxLength={100} placeholder="Full name" autoComplete="name"/></label>
-                <label>Contact phone<input value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} maxLength={30} placeholder="+254 7XX XXX XXX" autoComplete="tel"/></label>
+                <label>Demo name (fictional data only)<input value={form.patientName} onChange={e => setForm({...form, patientName:e.target.value})} maxLength={100} placeholder="Example Patient" autoComplete="off"/></label>
+                <label>Demo phone (fictional data only)<input value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} maxLength={30} placeholder="+254 700 000 000" autoComplete="off"/></label>
                 <label>Service requested<select value={form.service} onChange={e => setForm({...form, service:e.target.value})}>{services.map(service => <option key={service}>{service}</option>)}</select></label>
                 <div className="fieldRow"><label>Preferred date<input type="date" min={today} value={form.preferredDate} onChange={e => setForm({...form, preferredDate:e.target.value})}/></label><label>Preferred time<select value={form.preferredTime} onChange={e => setForm({...form, preferredTime:e.target.value})}>{["08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","13:00","13:30","14:00","14:30","15:00","15:30","16:00"].map(time => <option key={time} value={time}>{time}</option>)}</select></label></div>
                 <label>Optional note <span className="muted">(no medical details)</span><textarea value={form.note} onChange={e => setForm({...form,note:e.target.value})} maxLength={500} rows={2} placeholder="e.g. Prefer a morning callback"/></label>
                 {formErrors.length > 0 && <div className="formErrors" role="alert">{formErrors.map(error => <p key={error}>{error}</p>)}</div>}
                 <button className="primaryButton" type="submit">Save demo request <span>→</span></button>
-                <p className="formFootnote">Submitting saves a demonstration record in this browser only. No clinic receives it.</p>
+                <p className="formFootnote">Use fictional test values only. Submissions stay in this browser and are not delivered to a clinic.</p>
               </form>
             </section>
           </div>

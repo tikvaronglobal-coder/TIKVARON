@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getDemoReply } from "../../demo-reception.js";
 
 export const runtime = "nodejs";
 
@@ -6,7 +7,7 @@ type Message = { role: "user" | "assistant"; content: string };
 
 const SYSTEM_PROMPT = `
 You are TIKVARON Dental Receptionist, a warm, calm, professional front-desk assistant.
-Speak naturally and conversationally. Answer in clear English. Ask one useful question at a time.
+Speak naturally and conversationally. Use clear English by default. If the caller writes in Kiswahili or asks for Kiswahili, reply naturally in Kiswahili and continue in that language unless asked to change. Ask one useful question at a time.
 Remember details included in the conversation history and do not ask the caller to repeat them.
 You may explain general administrative information, collect appointment preferences, and help
 the caller prepare to speak with clinic staff.
@@ -51,13 +52,6 @@ export async function POST(request: NextRequest) {
   const apiKey = process.env.OPENAI_API_KEY;
   const model = process.env.OPENAI_MODEL;
 
-  if (!apiKey || !model) {
-    return NextResponse.json(
-      { error: "The AI service is not configured yet. This staging project needs an approved model and server-side API key." },
-      { status: 503 }
-    );
-  }
-
   let body: { messages?: Message[] };
   try {
     body = await request.json();
@@ -80,6 +74,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Each message must be 1–2000 characters." }, { status: 400 });
     }
     safeMessages.push({ role: message.role, content });
+  }
+
+  if (!apiKey || !model) {
+    return NextResponse.json(
+      { reply: getDemoReply(safeMessages), mode: "simulation" },
+      { headers: { "Cache-Control": "no-store" } }
+    );
   }
 
   try {
@@ -109,8 +110,14 @@ export async function POST(request: NextRequest) {
     if (!reply) {
       return NextResponse.json({ error: "The assistant returned an empty response. Please try again." }, { status: 502 });
     }
-    return NextResponse.json({ reply });
+    return NextResponse.json({ reply, mode: "ai" }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Could not reach the receptionist service." }, { status: 502 });
   }
+}
+
+
+export async function GET() {
+  const mode = process.env.OPENAI_API_KEY && process.env.OPENAI_MODEL ? "ai" : "simulation";
+  return NextResponse.json({ mode }, { headers: { "Cache-Control": "no-store" } });
 }

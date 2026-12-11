@@ -34,9 +34,11 @@ Build a reliable, clinic-configurable AI front desk that converts inbound enquir
 
 ### R0 — Restore and harden the staging foundation
 - Verify project root, current deployment source, aliases, protection, and build settings.
+- Implemented on the draft revival branch: clearly labeled no-key simulation with no upstream OpenAI request; English default with Kiswahili response on request/use; fictional-data-only demo wording; automated tests for clinic-fact abstention, booking truthfulness, clinical handoff, urgent escalation and Kiswahili responses.
 - Repair preview configuration without exposing credentials.
 - Keep a no-key demo mode clearly labelled as a simulation; do not silently pretend a simulated answer is a live AI answer.
 - Add rate limiting and strict request validation before enabling billable AI traffic.
+- Keep the Preview API key empty until rate limiting, access control and spending limits are configured and reviewed.
 - Add tests for API validation, safety routing, and error states.
 
 ### R1 — Clinic configuration and knowledge

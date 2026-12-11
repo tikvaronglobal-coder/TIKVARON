@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { validateAppointmentRequest } from "./appointment-validation.js";
 
 type Message = { role: "user" | "assistant"; content: string };
+type ChatMode = "checking" | "simulation" | "ai" | "unavailable";
 type RequestStatus = "new" | "contacted" | "confirmed" | "declined";
 type AppointmentRequest = {
   id: string;
@@ -18,7 +19,7 @@ type AppointmentRequest = {
 };
 
 const STORAGE_KEY = "tikvaron-dental-demo-requests-v1";
-const greeting = "Hello! Thank you for contacting the dental clinic. I'm the TIKVARON receptionist demo. I can answer general administrative questions and help you prepare an appointment request. How can I help?";
+const greeting = "Welcome to the TIKVARON Dental AI demonstration. No live clinic, calendar, or staff member is connected. I can show how a receptionist conversation works. How may I help?";
 
 const services = ["Routine check-up", "Dental cleaning", "Toothache assessment", "Cosmetic consultation", "Orthodontic consultation", "Other / not sure"];
 
@@ -34,11 +35,29 @@ export default function Home() {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [chatError, setChatError] = useState("");
+  const [chatMode, setChatMode] = useState<ChatMode>("checking");
   const [requests, setRequests] = useState<AppointmentRequest[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [form, setForm] = useState({ patientName: "", phone: "", service: services[0], preferredDate: "", preferredTime: "09:00", note: "" });
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const [savedNotice, setSavedNotice] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/chat")
+      .then(async response => {
+        if (!response.ok) throw new Error("Mode check failed");
+        return response.json();
+      })
+      .then(data => {
+        if (!active) return;
+        setChatMode(data.mode === "ai" ? "ai" : data.mode === "simulation" ? "simulation" : "unavailable");
+      })
+      .catch(() => {
+        if (active) setChatMode("unavailable");
+      });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     try {
@@ -84,6 +103,7 @@ export default function Home() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "The receptionist is unavailable.");
+      setChatMode(data.mode === "ai" ? "ai" : "simulation");
       setMessages([...next, { role: "assistant", content: data.reply }]);
     } catch (err) {
       setChatError(err instanceof Error ? err.message : "Something went wrong.");
@@ -126,7 +146,7 @@ export default function Home() {
       </aside>
 
       <section className="mainArea">
-        <header className="pageTop"><div><span className="crumb">TIKVARON / DENTAL</span><h1>{tab === "reception" ? "Reception desk" : "Appointment requests"}</h1></div><span className="demoPill">STAGING DEMO</span></header>
+        <header className="pageTop"><div><span className="crumb">TIKVARON / DENTAL</span><h1>{tab === "reception" ? "Reception desk" : "Appointment requests"}</h1></div><span className="demoPill">STAGING · NO LIVE CLINIC</span></header>
 
         <section className="metricGrid" aria-label="Demo request summary">
           <article className="metric"><span>Total requests</span><strong>{requests.length}</strong><small>Saved in this browser</small></article>
@@ -137,18 +157,18 @@ export default function Home() {
         {tab === "reception" ? (
           <div className="contentGrid">
             <section className="panel chatPanel">
-              <div className="panelHeader"><div className="personIcon">T</div><div><b>AI Dental Receptionist</b><small>Text assistant · English</small></div><span className="liveTag">PREVIEW</span></div>
+              <div className="panelHeader"><div className="personIcon">T</div><div><b>Dental Receptionist</b><small>Text demo · English and Kiswahili</small></div><span className="liveTag">{chatMode === "ai" ? "AI PREVIEW · MAY INCUR API COST" : chatMode === "simulation" ? "SIMULATION · NO API BILLING" : chatMode === "checking" ? "CHECKING MODE…" : "MODE UNAVAILABLE"}</span></div>
               <div className="messages" aria-live="polite">
                 {messages.map((message, index) => <div className={`message ${message.role}`} key={index}><span>{message.content}</span></div>)}
                 {busy && <div className="message assistant"><span>One moment, please…</span></div>}
               </div>
               {chatError && <p className="error" role="alert">{chatError}</p>}
               <form className="composer" onSubmit={send}><label className="srOnly" htmlFor="message">Your message</label><input id="message" value={draft} onChange={event => setDraft(event.target.value)} maxLength={2000} placeholder="Ask a general reception question…" disabled={busy}/><button type="submit" disabled={busy || !draft.trim()}>{busy ? "…" : "Send"}</button></form>
-              <p className="privacy">Demo only. Do not enter real patient details, symptoms, medical records or payment information.</p>
+              <p className="privacy">{chatMode === "simulation" ? "Scripted simulation only. No OpenAI API call or API charge is made." : chatMode === "ai" ? "AI preview mode. API usage may be billed; no clinic or staff workflow is connected." : "The operating mode could not be confirmed. Do not enter personal or patient information."} Do not enter real patient details, symptoms, medical records or payment information.</p>
             </section>
 
             <section className="panel bookingPanel">
-              <div className="sectionIntro"><span className="eyebrow">PATIENT INTAKE</span><h2>Request an appointment</h2><p>Capture a preferred time for clinic staff to review. This is not a confirmed booking.</p></div>
+              <div className="sectionIntro"><span className="eyebrow">PATIENT INTAKE DEMO</span><h2>Prepare an appointment request</h2><p>Show how a preferred time is captured. The request stays in this browser; no clinic receives it and no booking is made.</p></div>
               <form className="bookingForm" onSubmit={submitRequest} noValidate>
                 <label>Patient name<input value={form.patientName} onChange={e => setForm({...form, patientName:e.target.value})} maxLength={100} placeholder="Full name" autoComplete="name"/></label>
                 <label>Contact phone<input value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} maxLength={30} placeholder="+254 7XX XXX XXX" autoComplete="tel"/></label>
@@ -174,7 +194,7 @@ export default function Home() {
             <div className="demoWarning"><b>Important:</b> This is a local prototype. Request records are stored only in this browser and are not sent to a clinic, staff member, calendar or database. Changing a status does not confirm a real appointment.</div>
           </section>
         )}
-        <footer className="appFooter">TIKVARON Dental AI · Building a more responsive front desk <span>Prototype — not for live patient data</span></footer>
+        <footer className="appFooter">TIKVARON Dental AI · A more responsive front desk <span>No clinic connection · Not for patient data</span></footer>
       </section>
     </main>
   );

@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "typecheck": "tsc --noEmit",
-    "test": "node --test app/appointment-validation.test.mjs && npm run typecheck",
+    "test": "node --test app/*.test.mjs && npm run typecheck",
     "build": "next build",
     "start": "next start"
   },
